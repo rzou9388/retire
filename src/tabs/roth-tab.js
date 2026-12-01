@@ -3,7 +3,7 @@ import { defineComponent } from "vue";
 export default defineComponent({
   name: "RothTab",
   props: ["state", "actions"],
-  template: `
+  template: /* html */ `
     <section class="section-card">
       <h6 class="section-card-heading">Stage 1 Roth Conversion</h6>
       <div class="row">

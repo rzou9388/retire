@@ -59,5 +59,16 @@ export default defineComponent({
         </table>
       </div>
     </details>
+
+    <details class="info-accordion">
+      <summary class="info-accordion-summary">Backlog</summary>
+      <div class="info-accordion-body">
+        <ol>
+            <li>different state capital gain tax from ordinary</li>
+            <li>spouse retirement age</li>
+            <li>one time expenses is taken out of investment and not taxed?</li>
+        </ol>
+      </div>
+    </details>
   `,
 });

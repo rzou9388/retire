@@ -65,7 +65,7 @@ export default defineComponent({
       <ul>
         <li>Use tax-deferred accounts (401k, traditional IRA) to reduce taxable income in early retirement years when you may have little to no income, and fill up the lower tax brackets first.</li>
         <li>Use Roth accounts for tax free growth and tax free withdraws in later years, especially after RMD starts, to avoid pushing you into higher tax brackets.</li>
-        <li>Use post-tax investment account for more flexibility, but be mindful of capital gain tax. The 0% long-term capital-gain threshold depends on filing status.</li>
+        <li>Use taxable investment account for more flexibility, but be mindful of capital gain tax. The 0% long-term capital-gain threshold depends on filing status.</li>
       </ul>
     </section>
   `,

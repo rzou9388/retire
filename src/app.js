@@ -55,7 +55,7 @@ function updateChart(yearlyData, inflation, showTodaysDollars) {
     labels,
     datasets: [
       {
-        label: "Post-tax Balance",
+        label: "Taxable Brokerage Balance",
         data: yearlyData.map((x) =>
           displayAmount(x.yearEndInvestmentBalance, x.year),
         ),
@@ -98,9 +98,7 @@ function updateChart(yearlyData, inflation, showTodaysDollars) {
       },
       {
         label: "Year-End Net Worth",
-        data: yearlyData.map((x) =>
-          displayAmount(x.yearEndNetWorth, x.year),
-        ),
+        data: yearlyData.map((x) => displayAmount(x.yearEndNetWorth, x.year)),
         borderColor: "#0f172a",
         backgroundColor: "#0f172a",
         borderWidth: 3,
@@ -372,9 +370,9 @@ investment (posttax):   <b>{{ displayDollar(data.person.retirement.investment, d
 Roth IRA/401k:          <b>{{ displayDollar(data.person.retirement.roth, data.person.retirement.year) }}</b>
 IRA/401k:               <b>{{ displayDollar(data.person.retirement.pretaxBalance, data.person.retirement.year) }}</b></pre>
               <div v-if="data.person.retirement.investment < 0" class="alert alert-danger mt-3">
-                Your current retirement plan cannot get you to <b>{{ data.person.retirement.age }}</b>, your post-tax balance will be <b>{{ displayDollar(data.person.retirement.investment, data.person.retirement.year) }}</b>, try adjusting your retirement plan.
+                Your current retirement plan cannot get you to <b>{{ data.person.retirement.age }}</b>, your taxable balance will be <b>{{ displayDollar(data.person.retirement.investment, data.person.retirement.year) }}</b>, try adjusting your retirement plan.
               </div>
-              <p>After retirement, your spending and taxes are funded from your post-tax investment account until you reach <b>{{ data.noPenaltyWithdraw.age }}</b>.</p>
+              <p>After retirement, your spending and taxes are funded from your taxable investment account until you reach <b>{{ data.noPenaltyWithdraw.age }}</b>.</p>
             </div>
             <div v-show="activeSummaryTab === 'withdraw'" class="tab-pane fade show active" role="tabpanel">
               <h6>Penalty free withdraw year <b>{{ data.noPenaltyWithdraw.year }}</b> (age <b>{{ data.noPenaltyWithdraw.age }}</b>)</h6>

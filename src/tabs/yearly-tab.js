@@ -96,7 +96,7 @@ export default defineComponent({
     <section class="section-card">
       <h6 class="section-card-heading">Yearly Projection</h6>
       <div class="row" @change="actions.saveState">
-      <div class="form-check col-1">
+      <div class="form-check col">
         <input class="form-check-input" id="col-age" type="checkbox" v-model="state.data.columns.age" />
         <label class="form-check-label" for="col-age">Age</label>
       </div>
@@ -171,13 +171,13 @@ export default defineComponent({
         <th title="Includes traditional employee contributions and their share of employer match" v-if="state.data.columns.contrib">401k Contrib</th>
         <th title="Includes Roth employee contributions and their share of employer match" v-if="state.data.columns.contribRoth">Roth 401k Contrib</th>
         <th title="Required Minimum Distribution" v-if="state.data.columns.rmd">RMD</th>
-        <th v-if="state.data.columns.spending" title="inflation adjusted">Spending</th>
-        <th v-if="state.data.columns.conversionAmount">Roth Conversion</th>
         <th v-if="state.data.columns.pretax" title="traditional 401k, IRA">Tax Deferred Balance</th>
         <th v-if="state.data.columns.roth">Roth Balance</th>
-        <th v-if="state.data.columns.investment" title="post-tax brokerage + savings">Investment</th>
-        <th v-if="state.data.columns.medicare">Medicare</th>
+        <th v-if="state.data.columns.investment" title="taxable brokerage + savings">Investment</th>
+        <th v-if="state.data.columns.conversionAmount">Roth Conversion</th>
         <th v-if="state.data.columns.ss">Social Security</th>
+        <th v-if="state.data.columns.medicare">Medicare</th>
+        <th v-if="state.data.columns.spending" title="inflation adjusted">Spending</th>
         <th title="FICA, Federal, State, Ordinary Income and Capital Gains" v-if="state.data.columns.tax">Taxes</th>
         <th v-if="state.data.columns.netWorth">Year-End Net Worth</th>
       </thead>
@@ -189,13 +189,13 @@ export default defineComponent({
           <td v-if="state.data.columns.contrib">{{toDisplayDollar(yearly.k401, yearly)}}</td>
           <td v-if="state.data.columns.contribRoth">{{toDisplayDollar(yearly.roth401k, yearly)}}</td>
           <td v-if="state.data.columns.rmd">{{toDisplayDollar(yearly.rmd, yearly)}}</td>
-          <td v-if="state.data.columns.spending" class="spending" :title="yearly.additionalExpense ? 'Includes one-time expenses of ' + toDisplayDollar(yearly.additionalExpense, yearly) : ''">-{{toDisplayDollar(yearly.spending, yearly)}}</td>
-          <td v-if="state.data.columns.conversionAmount" class="roth-conversion">{{toDisplayDollar(yearly.conversionAmount, yearly)}}</td>
           <td v-if="state.data.columns.pretax"><span :class="{negative: yearly.pretaxBalance < 0, positive: yearly.pretaxBalance > 0}" :title="getPretaxTooltip(yearly)">{{toDisplayDollar(yearly.pretaxBalance, yearly)}}</span></td>
           <td v-if="state.data.columns.roth"><span :class="{negative: yearly.roth < 0, positive: yearly.roth > 0}" :title="getRothTooltip(yearly)">{{toDisplayDollar(yearly.roth, yearly)}}</span></td>
           <td v-if="state.data.columns.investment"><span :class="{negative: yearly.investment < 0, positive: yearly.investment > 0}" :title="getInvestmentTooltip(yearly)">{{toDisplayDollar(yearly.investment, yearly)}}</span></td>
-          <td v-if="state.data.columns.medicare"><span :class="{negative: yearly.medicare > 0}">-{{toDisplayDollar(yearly.medicare, yearly)}}</span></td>
+          <td v-if="state.data.columns.conversionAmount" class="roth-conversion">{{toDisplayDollar(yearly.conversionAmount, yearly)}}</td>
           <td v-if="state.data.columns.ss"><span :class="{positive: yearly.ss > 0}">{{toDisplayDollar(yearly.ss, yearly)}}</span></td>
+          <td v-if="state.data.columns.medicare"><span :class="{negative: yearly.medicare > 0}">-{{toDisplayDollar(yearly.medicare, yearly)}}</span></td>
+          <td v-if="state.data.columns.spending" class="spending" :title="yearly.additionalExpense ? 'Includes one-time expenses of ' + toDisplayDollar(yearly.additionalExpense, yearly) : ''">-{{toDisplayDollar(yearly.spending, yearly)}}</td>
           <td v-if="state.data.columns.tax"><span :class="{negative: yearly.tax > 0}" :title="getTaxTooltip(yearly)">-{{toDisplayDollar(yearly.tax, yearly)}}</span></td>
           <td v-if="state.data.columns.netWorth"><span :class="{negative: yearly.yearEndNetWorth < 0, positive: yearly.yearEndNetWorth > 0}" :title="getNetWorthTooltip(yearly)">{{toDisplayDollar(yearly.yearEndNetWorth, yearly)}}</span></td>
         </tr>
