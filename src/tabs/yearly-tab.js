@@ -3,15 +3,12 @@ import { defineComponent } from "vue";
 export default defineComponent({
   name: "YearlyTab",
   props: ["state", "actions"],
-  data() {
-    return { showTodaysDollars: false };
-  },
   methods: {
     toDisplayDollar(amount, yearly, fractionDigits = 0) {
       const currentYear = new Date().getFullYear();
       const yearsFromToday = yearly.year - currentYear;
       const inflationRate = Number(this.state.data.inflation) / 100;
-      const adjustedAmount = this.showTodaysDollars
+      const adjustedAmount = this.state.showTodaysDollars
         ? amount / (1 + inflationRate) ** yearsFromToday
         : amount;
       return this.actions.toDollar(adjustedAmount, fractionDigits);
@@ -93,9 +90,16 @@ export default defineComponent({
     },
   },
   template: /* html */ `
+
     <section class="section-card">
       <h6 class="section-card-heading">Yearly Projection</h6>
-      <div class="row" @change="actions.saveState">
+      <div class="d-flex justify-content-end align-items-center mb-2">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" id="today-dollars" type="checkbox" role="switch" v-model="state.showTodaysDollars" />
+          <label class="form-check-label" for="today-dollars">Display amounts in today's dollars</label>
+        </div>
+      </div>
+      <div class="row" @change="actions.saveState" style="margin-left: 0.5em">
       <div class="form-check col">
         <input class="form-check-input" id="col-age" type="checkbox" v-model="state.data.columns.age" />
         <label class="form-check-label" for="col-age">Age</label>
@@ -114,19 +118,11 @@ export default defineComponent({
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-contribRoth" type="checkbox" v-model="state.data.columns.contribRoth" />
-        <label class="form-check-label" for="col-contribRoth">Roth 401K</label>
+        <label class="form-check-label" for="col-contribRoth">Roth 401K Contrib</label>
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-rmd" type="checkbox" v-model="state.data.columns.rmd" />
         <label class="form-check-label" for="col-rmd" title="Required Minimum Distribution">RMD</label>
-      </div>
-      <div class="form-check col">
-        <input class="form-check-input" id="col-spending" type="checkbox" v-model="state.data.columns.spending" />
-        <label class="form-check-label" for="col-spending">Spending</label>
-      </div>
-      <div class="form-check col">
-        <input class="form-check-input" id="col-dist" type="checkbox" v-model="state.data.columns.conversionAmount" />
-        <label class="form-check-label" for="col-dist">Roth Conversion</label>
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-pretax" type="checkbox" v-model="state.data.columns.pretax" />
@@ -134,19 +130,27 @@ export default defineComponent({
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-roth" type="checkbox" v-model="state.data.columns.roth" />
-        <label class="form-check-label" for="col-roth">Roth</label>
+        <label class="form-check-label" for="col-roth">Roth Balance</label>
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-investment" type="checkbox" v-model="state.data.columns.investment" />
-        <label class="form-check-label" for="col-investment">Investment</label>
+        <label class="form-check-label" for="col-investment">Taxable brokerage</label>
+      </div>
+      <div class="form-check col">
+        <input class="form-check-input" id="col-ss" type="checkbox" v-model="state.data.columns.ss" />
+        <label class="form-check-label" for="col-ss">Social Security</label>
+      </div>
+      <div class="form-check col">
+        <input class="form-check-input" id="col-dist" type="checkbox" v-model="state.data.columns.conversionAmount" />
+        <label class="form-check-label" for="col-dist">Roth Conversion</label>
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-medicare" type="checkbox" v-model="state.data.columns.medicare" />
         <label class="form-check-label" for="col-medicare">MedicareB Prem</label>
       </div>
       <div class="form-check col">
-        <input class="form-check-input" id="col-ss" type="checkbox" v-model="state.data.columns.ss" />
-        <label class="form-check-label" for="col-ss">Social Security</label>
+        <input class="form-check-input" id="col-spending" type="checkbox" v-model="state.data.columns.spending" />
+        <label class="form-check-label" for="col-spending">Spending</label>
       </div>
       <div class="form-check col">
         <input class="form-check-input" id="col-tax" type="checkbox" v-model="state.data.columns.tax" />
@@ -157,12 +161,6 @@ export default defineComponent({
         <label class="form-check-label" for="col-net">Year-End Net Worth</label>
       </div>
       </div>
-    <div class="d-flex justify-content-end align-items-center mb-2">
-      <div class="form-check form-switch mb-0">
-        <input class="form-check-input" id="today-dollars" type="checkbox" role="switch" v-model="showTodaysDollars" />
-        <label class="form-check-label" for="today-dollars">Display amounts in today's dollars</label>
-      </div>
-    </div>
     <table class="table table-strip table-hover mt-1">
       <thead>
         <th v-if="state.data.columns.age">Age</th>
@@ -173,10 +171,10 @@ export default defineComponent({
         <th title="Required Minimum Distribution" v-if="state.data.columns.rmd">RMD</th>
         <th v-if="state.data.columns.pretax" title="traditional 401k, IRA">Tax Deferred Balance</th>
         <th v-if="state.data.columns.roth">Roth Balance</th>
-        <th v-if="state.data.columns.investment" title="taxable brokerage + savings">Investment</th>
-        <th v-if="state.data.columns.conversionAmount">Roth Conversion</th>
+        <th v-if="state.data.columns.investment" title="taxable brokerage + savings">Brokerage</th>
         <th v-if="state.data.columns.ss">Social Security</th>
-        <th v-if="state.data.columns.medicare">Medicare</th>
+        <th v-if="state.data.columns.conversionAmount">Roth Conversion</th>
+        <th v-if="state.data.columns.medicare">Medicare B</th>
         <th v-if="state.data.columns.spending" title="inflation adjusted">Spending</th>
         <th title="FICA, Federal, State, Ordinary Income and Capital Gains" v-if="state.data.columns.tax">Taxes</th>
         <th v-if="state.data.columns.netWorth">Year-End Net Worth</th>
@@ -192,8 +190,8 @@ export default defineComponent({
           <td v-if="state.data.columns.pretax"><span :class="{negative: yearly.pretaxBalance < 0, positive: yearly.pretaxBalance > 0}" :title="getPretaxTooltip(yearly)">{{toDisplayDollar(yearly.pretaxBalance, yearly)}}</span></td>
           <td v-if="state.data.columns.roth"><span :class="{negative: yearly.roth < 0, positive: yearly.roth > 0}" :title="getRothTooltip(yearly)">{{toDisplayDollar(yearly.roth, yearly)}}</span></td>
           <td v-if="state.data.columns.investment"><span :class="{negative: yearly.investment < 0, positive: yearly.investment > 0}" :title="getInvestmentTooltip(yearly)">{{toDisplayDollar(yearly.investment, yearly)}}</span></td>
-          <td v-if="state.data.columns.conversionAmount" class="roth-conversion">{{toDisplayDollar(yearly.conversionAmount, yearly)}}</td>
           <td v-if="state.data.columns.ss"><span :class="{positive: yearly.ss > 0}">{{toDisplayDollar(yearly.ss, yearly)}}</span></td>
+          <td v-if="state.data.columns.conversionAmount" class="roth-conversion">{{toDisplayDollar(yearly.conversionAmount, yearly)}}</td>
           <td v-if="state.data.columns.medicare"><span :class="{negative: yearly.medicare > 0}">-{{toDisplayDollar(yearly.medicare, yearly)}}</span></td>
           <td v-if="state.data.columns.spending" class="spending" :title="yearly.additionalExpense ? 'Includes one-time expenses of ' + toDisplayDollar(yearly.additionalExpense, yearly) : ''">-{{toDisplayDollar(yearly.spending, yearly)}}</td>
           <td v-if="state.data.columns.tax"><span :class="{negative: yearly.tax > 0}" :title="getTaxTooltip(yearly)">-{{toDisplayDollar(yearly.tax, yearly)}}</span></td>

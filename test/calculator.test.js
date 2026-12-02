@@ -3,6 +3,7 @@ import test from "node:test";
 import * as calculator from "../src/calculator.js";
 import {
   createDefaultAppState,
+  encodeUserDataForUrl,
   loadInitialAppState,
   serializeLocalStorageData,
   serializeUserData,
@@ -198,6 +199,48 @@ test("local storage serialization keeps inputs and columns, not calculated proje
   assert.equal("yearlyData" in savedData, false);
   assert.deepEqual(savedData.person.retirement, { age: 60 });
   assert.equal("brackets" in savedData.tax, false);
+});
+
+test("shared URL preserves yearly table column selections", () => {
+  const state = createDefaultAppState();
+  state.data.columns.contribRoth = true;
+  const sharedUrl = new URL("https://example.test/");
+  sharedUrl.searchParams.set(
+    "data",
+    encodeUserDataForUrl(serializeUserData(state.data)),
+  );
+
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const storageDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "localStorage",
+  );
+  try {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        location: sharedUrl,
+        history: { replaceState() {} },
+      },
+    });
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: { getItem: () => null },
+    });
+
+    assert.equal(loadInitialAppState().data.columns.contribRoth, true);
+  } finally {
+    if (windowDescriptor) {
+      Object.defineProperty(globalThis, "window", windowDescriptor);
+    } else {
+      delete globalThis.window;
+    }
+    if (storageDescriptor) {
+      Object.defineProperty(globalThis, "localStorage", storageDescriptor);
+    } else {
+      delete globalThis.localStorage;
+    }
+  }
 });
 
 test("FICA applies the wage cap and additional Medicare rate", () => {

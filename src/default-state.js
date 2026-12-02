@@ -49,9 +49,9 @@ export function createDefaultAppState() {
         salary: true,
         contrib: true,
         contribRoth: false,
-        rmd: true,
+        rmd: false,
         spending: true,
-        conversionAmount: true,
+        conversionAmount: false,
         pretax: true,
         roth: true,
         investment: true,
@@ -68,13 +68,8 @@ export function createDefaultAppState() {
         insurance: 20000,
       },
       annualReturn: { beforeRetirement: 12, afterRetirement: 6 },
-      rothConversion: { age: 60, amount: 0, bracket: 12, offset: 0 },
-      rothConversion2: {
-        age: 70,
-        amount: 0,
-        bracket: 12,
-        offset: 0,
-      },
+      rothConversion: { age: 60, amount: 0, bracket: 0, offset: 0 },
+      rothConversion2: { age: 70, amount: 0, bracket: 0, offset: 0 },
       noPenaltyWithdraw: { age: 60 },
       inflation: 2.8,
       medicare: {
@@ -110,12 +105,12 @@ export function createDefaultAppState() {
         meritIncrease: 2,
         spouse: {
           age: 50,
-          salary: 0,
+          salary: 75000,
           meritIncrease: 2,
-          ss: { age: 62, perMonth: 0 },
+          ss: { age: 67, perMonth: 3000 },
         },
         retirement: {
-          age: 60,
+          age: 55,
           year: 0,
           salary: 0,
           pretaxBalance: 0,
@@ -125,7 +120,7 @@ export function createDefaultAppState() {
         },
         investment: 100000,
         roth: 100000,
-        ss: { age: 62, perMonth: 3000 },
+        ss: { age: 67, perMonth: 1500 },
       },
       tax: {
         filingStatus: "marriedFilingJointly",
@@ -138,6 +133,7 @@ export function createDefaultAppState() {
 
 export function serializeUserData(data) {
   return {
+    columns: { ...data.columns },
     investmentContributions: (data.investmentContributions ?? []).map(
       ({ label, type, age, amount }) => ({ label, type, age, amount }),
     ),
@@ -304,8 +300,7 @@ export function loadInitialAppState() {
         spouse: {
           ...savedSpouse,
           age: savedSpouse.age ?? savedPerson.age,
-          meritIncrease:
-            savedSpouse.meritIncrease ?? legacyMeritIncrease,
+          meritIncrease: savedSpouse.meritIncrease ?? legacyMeritIncrease,
         },
       },
     };
