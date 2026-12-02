@@ -107,6 +107,17 @@ export function calculateInvestmentYearEndChange({
   );
 }
 
+export function calculateUnfundedAdditionalExpense(
+  additionalExpense,
+  additionalExpenseFromInvestment,
+) {
+  return Math.max(
+    (Number(additionalExpense) || 0) -
+      (Number(additionalExpenseFromInvestment) || 0),
+    0,
+  );
+}
+
 export function calculatePercentOfMonthsLeftInYear(year) {
   const now = new Date();
   const currentYear = now.getFullYear();
@@ -141,6 +152,26 @@ export function convertToTodaysDollars(
     return numericAmount;
   }
   return numericAmount / (1 + inflationRate) ** yearsFromToday;
+}
+
+export function inflateFromTodaysDollars(
+  amount,
+  age,
+  currentAge,
+  inflation,
+) {
+  const numericAmount = Number(amount);
+  const yearsFromToday = Number(age) - Number(currentAge);
+  const inflationRate = (Number(inflation) || 0) / 100;
+  if (
+    !Number.isFinite(numericAmount) ||
+    !Number.isFinite(yearsFromToday) ||
+    yearsFromToday <= 0 ||
+    inflationRate <= -1
+  ) {
+    return numericAmount;
+  }
+  return numericAmount * (1 + inflationRate) ** yearsFromToday;
 }
 
 export function calculateInsuranceSpendingForYear(spending, inflation, year) {
@@ -226,6 +257,23 @@ export function getRowTitle(age, state) {
         "Penalty free withdraw from pretax accounts starts, your spendings will be taken from pretax accounts first";
       break;
   }
+  const person = state.data.person;
+  const spouse = person.spouse;
+  if (
+    spouse &&
+    (state.data.tax?.filingStatus ?? "marriedFilingJointly") ===
+      "marriedFilingJointly"
+  ) {
+    const spouseCurrentAge = Number(spouse.age);
+    const spouseAtRowAge =
+      spouseCurrentAge + (Number(age) - Number(person.age));
+    if (
+      spouseAtRowAge === Number(spouse.retirement?.age ?? 55) &&
+      title === ""
+    ) {
+      title = "Spouse retirement starts";
+    }
+  }
   return title;
 }
 
@@ -236,7 +284,6 @@ export function calculateCapitalGainTax({
   investmentWithdrawal,
   state,
 }) {
-  if (age < state.data.person.retirement.age) return 0;
   if (investmentWithdrawal <= 0) return 0;
 
   const taxableGain = investmentWithdrawal / 2;

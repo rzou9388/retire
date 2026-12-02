@@ -67,7 +67,7 @@ export function createDefaultAppState() {
         afterRetirement: 70000,
         insurance: 20000,
       },
-      annualReturn: { beforeRetirement: 12, afterRetirement: 6 },
+      annualReturn: { beforeRetirement: 10, afterRetirement: 6 },
       rothConversion: { age: 60, amount: 0, bracket: 0, offset: 0 },
       rothConversion2: { age: 70, amount: 0, bracket: 0, offset: 0 },
       noPenaltyWithdraw: { age: 60 },
@@ -101,13 +101,14 @@ export function createDefaultAppState() {
       person: {
         age: 50,
         pretaxBalance: 500000,
-        salary: 150000,
+        salary: 100000,
         meritIncrease: 2,
         spouse: {
           age: 50,
+          retirement: { age: 55 },
           salary: 75000,
           meritIncrease: 2,
-          ss: { age: 67, perMonth: 3000 },
+          ss: { age: 67, perMonth: 2000 },
         },
         retirement: {
           age: 55,
@@ -118,9 +119,9 @@ export function createDefaultAppState() {
         deceased: {
           age: 88,
         },
-        investment: 100000,
+        investment: 150000,
         roth: 100000,
-        ss: { age: 67, perMonth: 1500 },
+        ss: { age: 67, perMonth: 2500 },
       },
       tax: {
         filingStatus: "marriedFilingJointly",
@@ -174,6 +175,7 @@ export function serializeUserData(data) {
       meritIncrease: data.person.meritIncrease,
       spouse: {
         age: data.person.spouse.age,
+        retirement: { age: data.person.spouse.retirement?.age ?? 55 },
         salary: data.person.spouse.salary,
         meritIncrease: data.person.spouse.meritIncrease,
         ss: {
@@ -300,6 +302,9 @@ export function loadInitialAppState() {
         spouse: {
           ...savedSpouse,
           age: savedSpouse.age ?? savedPerson.age,
+          retirement: {
+            age: savedSpouse.retirement?.age ?? 55,
+          },
           meritIncrease: savedSpouse.meritIncrease ?? legacyMeritIncrease,
         },
       },

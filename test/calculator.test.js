@@ -86,6 +86,13 @@ test("future amounts convert to today's dollars for display", () => {
   );
 });
 
+test("additional income and expenses entered in today's dollars inflate by event age", () => {
+  assert.equal(
+    calculator.inflateFromTodaysDollars(1_000, 62, 50, 2.8),
+    1_000 * 1.028 ** 12,
+  );
+});
+
 test("current-year amounts remain unchanged in today's dollars", () => {
   assert.equal(
     calculator.convertToTodaysDollars(1_000, 2026, 10, 2026),
@@ -140,6 +147,15 @@ test("joint standard deduction adds the age amount for each qualifying spouse", 
     calculator.getTaxBracketsForYear(state, 2026).standardDeduction,
     33_850,
   );
+});
+
+test("spouse retirement age defaults to 55 and is preserved in shared state", () => {
+  const state = createDefaultAppState();
+  assert.equal(state.data.person.spouse.retirement.age, 55);
+
+  state.data.person.spouse.retirement.age = 58;
+  const serialized = serializeUserData(state.data);
+  assert.equal(serialized.person.spouse.retirement.age, 58);
 });
 
 test("RMD age remains fixed at 75 in saved and shared state", () => {
@@ -197,7 +213,7 @@ test("local storage serialization keeps inputs and columns, not calculated proje
 
   assert.equal(savedData.columns.contribRoth, true);
   assert.equal("yearlyData" in savedData, false);
-  assert.deepEqual(savedData.person.retirement, { age: 60 });
+  assert.deepEqual(savedData.person.retirement, { age: 55 });
   assert.equal("brackets" in savedData.tax, false);
 });
 
@@ -270,7 +286,7 @@ test("ordinary income tax applies the standard deduction and progressive bracket
   assert.equal(calculator.calculateOrdinaryIncomeTaxForYear(state, 50_000, 2026), 3_820);
 });
 
-test("capital gains use ordinary income to determine the zero-rate space", () => {
+test("brokerage withdrawals consider the zero-rate capital gains bracket", () => {
   const state = {
     data: {
       inflation: 2,
@@ -305,6 +321,93 @@ test("capital gains use ordinary income to determine the zero-rate space", () =>
       state,
     }),
     1_500,
+  );
+});
+
+test("capital gains tax applies to brokerage withdrawals before retirement", () => {
+  const state = {
+    data: {
+      inflation: 2,
+      tax: {
+        filingStatus: "single",
+        brackets: [],
+        state: { afterRetirement: 0 },
+      },
+      person: {
+        age: 50,
+        retirement: { age: 65 },
+        deceased: { age: 90 },
+      },
+    },
+  };
+  assert.equal(
+    calculator.calculateCapitalGainTax({
+      age: 50,
+      year: 2026,
+      taxableIncome: 100_000,
+      investmentWithdrawal: 20_000,
+      state,
+    }),
+    1_500,
+  );
+});
+
+test("one-time brokerage expense is included with regular withdrawal in capital gains tax", () => {
+  const state = {
+    data: {
+      inflation: 2,
+      tax: {
+        filingStatus: "single",
+        brackets: [],
+        state: { afterRetirement: 0 },
+      },
+      person: {
+        age: 50,
+        retirement: { age: 55 },
+        deceased: { age: 90 },
+      },
+    },
+  };
+  const regularWithdrawal = 10_000;
+  const additionalExpenseFromBrokerage = 20_000;
+  assert.equal(
+    calculator.calculateCapitalGainTax({
+      age: 56,
+      year: 2026,
+      taxableIncome: 100_000,
+      investmentWithdrawal:
+        regularWithdrawal + additionalExpenseFromBrokerage,
+      state,
+    }),
+    2_250,
+  );
+});
+
+test("100,000 brokerage expense can remain in the zero-rate bracket", () => {
+  const state = {
+    data: {
+      inflation: 2,
+      tax: {
+        filingStatus: "marriedFilingJointly",
+        brackets: [],
+        state: { afterRetirement: 0 },
+      },
+      person: {
+        age: 50,
+        retirement: { age: 55 },
+        deceased: { age: 90 },
+      },
+    },
+  };
+  assert.equal(
+    calculator.calculateCapitalGainTax({
+      age: 56,
+      year: 2026,
+      taxableIncome: 0,
+      investmentWithdrawal: 100_000,
+      state,
+    }),
+    0,
   );
 });
 
@@ -367,6 +470,17 @@ test("RMD above spending is retained as taxable investment assets", () => {
       surplusRmd: 0,
       remainingCashNeeded: 2_000,
     },
+  );
+});
+
+test("unfunded additional expense returns the remaining brokerage shortfall", () => {
+  assert.equal(
+    calculator.calculateUnfundedAdditionalExpense(100_000, 40_000),
+    60_000,
+  );
+  assert.equal(
+    calculator.calculateUnfundedAdditionalExpense(40_000, 100_000),
+    0,
   );
 });
 

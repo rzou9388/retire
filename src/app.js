@@ -11,6 +11,7 @@ import {
   allocateRequiredDistribution,
   calculateCashFlowForPeriod,
   calculateInvestmentYearEndChange,
+  calculateUnfundedAdditionalExpense,
   calculateMedicareAnnualPremium,
   getMedicareLookbackMagi,
   calculatePercentOfMonthsLeftInYear,
@@ -22,6 +23,7 @@ import {
   calculateCapitalGainTax,
   calculateFica,
   convertToTodaysDollars,
+  inflateFromTodaysDollars,
   estimateMedicarePremiumsForAllYears,
   getTaxBracketsForYear as getTaxBracketsForYearHelper,
   getIncomeForBracketAndYear,
@@ -564,6 +566,10 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
         this.data.tax.filingStatus === "marriedFilingJointly";
       let spouseSalary = isJointFiler ? this.data.person.spouse.salary : 0;
       let spouseAge = Number(this.data.person.spouse.age ?? age);
+      const spouseRetirementAge = Number(
+        this.data.person.spouse.retirement?.age ?? 55,
+      );
+      const selfRetirementAge = this.data.person.retirement.age;
       let salary = selfSalary + spouseSalary;
       let investment = this.data.person.investment;
       let roth = this.data.person.roth;
@@ -586,23 +592,33 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
       for (let i = 0; i <= yearsToCalc; i++) {
         const title = getRowTitle(age, this);
         const monthsLeft = calculatePercentOfMonthsLeftInYear(year);
+        const isSelfWorking = age < selfRetirementAge;
+        const isSpouseWorking =
+          isJointFiler && spouseAge < spouseRetirementAge;
+        const isHouseholdWorking = isSelfWorking || isSpouseWorking;
         let spendingAmount = 0;
         const pretaxStartingBalance = pretaxBalance;
         const rothStartingBalance = roth;
         const investmentStartingBalance = investment;
         let investmentContribution = 0;
         if (age < this.data.person.retirement.age) {
-          selfSalary = calculateGain(
-            i === 0,
-            selfSalary,
-            this.data.person.meritIncrease * monthsLeft,
-          );
-          if (isJointFiler) {
+          if (isSelfWorking) {
+            selfSalary = calculateGain(
+              i === 0,
+              selfSalary,
+              this.data.person.meritIncrease * monthsLeft,
+            );
+          } else {
+            selfSalary = 0;
+          }
+          if (isJointFiler && isSpouseWorking) {
             spouseSalary = calculateGain(
               i === 0,
               spouseSalary,
               this.data.person.spouse.meritIncrease * monthsLeft,
             );
+          } else {
+            spouseSalary = 0;
           }
           salary = selfSalary + spouseSalary;
           pretaxBalance = calculateGain(
@@ -622,9 +638,25 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           );
           spendingAmount = spending.beforeRetirement * monthsLeft;
         } else {
-          selfSalary = 0;
-          spouseSalary = 0;
-          salary = 0;
+          if (isSelfWorking) {
+            selfSalary = calculateGain(
+              i === 0,
+              selfSalary,
+              this.data.person.meritIncrease * monthsLeft,
+            );
+          } else {
+            selfSalary = 0;
+          }
+          if (isJointFiler && isSpouseWorking) {
+            spouseSalary = calculateGain(
+              i === 0,
+              spouseSalary,
+              this.data.person.spouse.meritIncrease * monthsLeft,
+            );
+          } else {
+            spouseSalary = 0;
+          }
+          salary = selfSalary + spouseSalary;
           pretaxBalance = calculateGain(
             false,
             pretaxBalance,
@@ -659,11 +691,17 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           if (Number(contribution.age) === age) {
             const amount = Number(contribution.amount);
             if (Number.isFinite(amount) && amount > 0) {
+              const inflatedAmount = inflateFromTodaysDollars(
+                amount,
+                age,
+                this.data.person.age,
+                this.data.inflation,
+              );
               if (contribution.type === "expense") {
-                additionalExpense += amount;
+                additionalExpense += inflatedAmount;
               } else {
-                investment += amount;
-                investmentContribution += amount;
+                investment += inflatedAmount;
+                investmentContribution += inflatedAmount;
               }
             }
           }
@@ -759,7 +797,8 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           age,
           spouseAge,
         );
-        let spendingAfterSS = spendingAmount - ss * monthsLeft;
+        let spendingAfterSS =
+          spendingAmount - additionalExpense - ss * monthsLeft;
 
         const fica = calculateFica(selfSalary, year, this, spouseSalary);
         const allocateWithdrawals = (cashNeeded) => {
@@ -801,10 +840,13 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           pretaxWithdrawal,
           investmentWithdrawal,
         }) => {
+          const investmentWithdrawalWithAdditionalExpense =
+            investmentWithdrawal + additionalExpenseFromInvestment;
           const withdrawalTaxableIncome =
             taxableOrdinaryIncome + pretaxWithdrawal;
           const taxableSS = calculateSSToTax(
-            withdrawalTaxableIncome + investmentWithdrawal / 2,
+            withdrawalTaxableIncome +
+              investmentWithdrawalWithAdditionalExpense / 2,
             ss,
             this,
           );
@@ -816,7 +858,7 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
             age,
             year,
             taxableIncome: withdrawalTaxableIncome + taxableSS,
-            investmentWithdrawal,
+            investmentWithdrawal: investmentWithdrawalWithAdditionalExpense,
             state: this,
           });
           const stateTax =
@@ -839,7 +881,9 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
             monthsLeft * 12,
           );
           const magi =
-            withdrawalTaxableIncome + taxableSS + investmentWithdrawal / 2;
+            withdrawalTaxableIncome +
+            taxableSS +
+            investmentWithdrawalWithAdditionalExpense / 2;
 
           return {
             taxableSS,
@@ -858,8 +902,11 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           const cashNeeded =
             taxes.tax * monthsLeft +
             spendingAfterSS +
-            taxes.medicareBPremium -
-            additionalExpenseFromInvestment;
+            calculateUnfundedAdditionalExpense(
+              additionalExpense,
+              additionalExpenseFromInvestment,
+            ) +
+            taxes.medicareBPremium;
           const rmdAllocation = allocateRequiredDistribution(rmd, cashNeeded);
           const nextWithdrawals = allocateWithdrawals(
             rmdAllocation.remainingCashNeeded,
@@ -896,8 +943,11 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
         const cashNeeded =
           tax * monthsLeft +
           spendingAfterSS +
-          medicareBPremium -
-          additionalExpenseFromInvestment;
+          calculateUnfundedAdditionalExpense(
+            additionalExpense,
+            additionalExpenseFromInvestment,
+          ) +
+          medicareBPremium;
         const rmdAllocation = allocateRequiredDistribution(rmd, cashNeeded);
         spendingAfterSS += medicareBPremium;
 
@@ -966,9 +1016,20 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
             monthsLeft,
             additionalPeriodExpenses: medicareBPremium,
           });
+        } else if (isHouseholdWorking) {
+          investmentCashFlow = calculateCashFlowForPeriod({
+            annualSalary: salary,
+            annualPretaxEmployeeContribution: k401EmployeeAnnual,
+            annualRothEmployeeContribution: roth401kAnnual,
+            annualSpending: spending.afterRetirement,
+            annualSocialSecurity: ss,
+            annualTaxes: tax,
+            monthsLeft,
+            additionalPeriodExpenses: medicareBPremium,
+          });
         }
         investment += calculateInvestmentYearEndChange({
-          isWorking: age <= this.data.person.retirement.age,
+          isWorking: isHouseholdWorking,
           investmentCashFlow,
           rmd,
           rmdSurplus: rmdAllocation.surplusRmd,
@@ -988,7 +1049,8 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
         rothPriorYearWithdrawal = rothWithdrawal;
         investmentPriorYearBalance = yearly.investment;
         investmentPriorYearCashFlow = investmentCashFlow;
-        investmentPriorYearWithdrawal = investmentWithdrawal;
+        investmentPriorYearWithdrawal =
+          investmentWithdrawal + additionalExpenseFromInvestment;
         pretaxPriorYearBalance = yearly.pretaxBalance;
         pretaxPriorYearContribution = k401;
         pretaxPriorYearDistribution = rmd + dist;

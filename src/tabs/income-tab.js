@@ -125,7 +125,7 @@ export default defineComponent({
         <h5 class="section-card-heading flex-grow-1 mb-0">Additional Income or Expenses</h5>
         <button class="btn btn-outline-primary btn-sm" type="button" @click="state.data.investmentContributions.push({ label: '', type: 'income', age: state.data.person.age, amount: 0 }); actions.calculate()">Add event</button>
       </div>
-      <p>Add one-time income, such as selling a home, or expenses, such as buying a car, at the selected age. Income is added to investments; taxes on proceeds are not estimated.</p>
+      <p>Enter one-time income or expenses in today's dollars. Amounts are inflation-adjusted to the selected age. Additional expenses taken from the brokerage account are taxed like other capital gains.</p>
       <div v-for="(contribution, index) in state.data.investmentContributions" :key="index" class="row g-2 align-items-end mb-2">
         <div class="col-md-4">
           <label :for="'investmentContributionLabel' + index">Description:</label>

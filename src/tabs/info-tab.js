@@ -65,8 +65,6 @@ export default defineComponent({
       <div class="info-accordion-body">
         <ol>
             <li>different state capital gain tax from ordinary</li>
-            <li>spouse retirement age</li>
-            <li>one time expenses is taken out of investment and not taxed?</li>
         </ol>
       </div>
     </details>

@@ -58,6 +58,14 @@ export default defineComponent({
           <label for="spouseAge">Current Age:</label>
           <input id="spouseAge" class="form-control" v-model.number="state.data.person.spouse.age" type="number" min="0" max="120" step="1" @change="actions.recalculate" />
         </div>
+        <div class="col-4">
+          <label for="spouseRetirementAge">Retirement Age:</label>
+          <input id="spouseRetirementAge" class="form-control" v-model.number="state.data.person.spouse.retirement.age" type="number" min="0" max="120" step="1" @change="actions.recalculate" />
+        </div>
+        <div class="col-4">
+          <label for="spouseRetireInYears">Retire In Years:</label>
+          <input id="spouseRetireInYears" class="form-control" :value="state.data.person.spouse.retirement.age - state.data.person.spouse.age" type="number" disabled />
+        </div>
       </div>
     </section>
     <section class="section-card">
@@ -67,6 +75,10 @@ export default defineComponent({
       you are planning to retire in <b>{{state.data.person.retirement.age - state.data.person.age}}</b>
       years in <b>{{state.data.person.retirement.year}}</b> at the age of
       <b>{{state.data.person.retirement.age}}</b> (beginning of the year).
+      <span v-if="state.data.tax.filingStatus === 'marriedFilingJointly'">
+      Your spouse plans to retire at age
+      <b>{{state.data.person.spouse.retirement.age}}</b>.
+      </span>
       You can start penalty free withdrawing from your traditional 401k/IRA accounts at
       <b>{{state.data.noPenaltyWithdraw.age}}</b>(59.5), your medicare will kick in when you are
       <b>{{state.data.medicare.age}}</b>, and your social security retirement benefit starts at

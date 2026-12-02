@@ -20,7 +20,7 @@ export default defineComponent({
           </div>
         </div>
         <div class="col-4">
-          <label for="investmentBalance">Current Post Tax Investment:</label>
+          <label for="investmentBalance">Current Taxable Brokerage & Savings:</label>
           <div class="input-group">
             <input id="investmentBalance" class="form-control" :value="actions.toDollar(state.data.person.investment)" @focus="e => { e.target.value = String(state.data.person.investment ?? 0); }" @blur="e => { const raw = String(e.target.value).replace(/[$,\s]/g, ''); const parsed = Number.parseFloat(raw); if (Number.isFinite(parsed)) { state.data.person.investment = parsed; e.target.value = actions.toDollar(parsed); actions.calculate(); } else { e.target.value = actions.toDollar(state.data.person.investment ?? 0); } }" type="text" min="1" step="1000" />
           </div>
