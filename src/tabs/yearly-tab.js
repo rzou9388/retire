@@ -22,6 +22,52 @@ export default defineComponent({
         `Total: ${this.toDisplayDollar(yearly.tax, yearly)}`,
       ].join("\n");
     },
+    getTotalIncome(yearly) {
+      return (
+        yearly.salary +
+        yearly.ss +
+        yearly.rmd +
+        yearly.investmentContribution +
+        yearly.investmentReturn +
+        yearly.pretaxReturn +
+        yearly.rothReturn
+      );
+    },
+    getTotalExpenses(yearly) {
+      return yearly.spending + yearly.tax + yearly.medicare;
+    },
+    getNetWorthPercentage(amount, yearly) {
+      if (yearly.yearEndNetWorth <= 0) return "N/A (net worth is not positive)";
+      return this.actions.toPercent(
+        (amount / yearly.yearEndNetWorth) * 100,
+      );
+    },
+    getIncomeTooltip(yearly) {
+      return [
+        `Salary: ${this.toDisplayDollar(yearly.salary, yearly)}`,
+        `Social Security: ${this.toDisplayDollar(yearly.ss, yearly)}`,
+        `Required Minimum Distribution: ${this.toDisplayDollar(yearly.rmd, yearly)}`,
+        `One-time income: ${this.toDisplayDollar(yearly.investmentContribution, yearly)}`,
+        `Tax-deferred return: ${this.toDisplayDollar(yearly.pretaxReturn, yearly)}`,
+        `Roth return: ${this.toDisplayDollar(yearly.rothReturn, yearly)}`,
+        `Brokerage return: ${this.toDisplayDollar(yearly.investmentReturn, yearly)}`,
+        `Total inflow: ${this.toDisplayDollar(this.getTotalIncome(yearly), yearly)}`,
+        `Inflow as a percentage of year-end net worth: ${this.getNetWorthPercentage(this.getTotalIncome(yearly), yearly)}`,
+      ].join("\n");
+    },
+    getExpensesTooltip(yearly) {
+      return [
+        `Regular spending: ${this.toDisplayDollar(yearly.spending - yearly.additionalExpense, yearly)}`,
+        `One-time expenses: ${this.toDisplayDollar(yearly.additionalExpense, yearly)}`,
+        `Federal income tax: ${this.toDisplayDollar(yearly.ordinaryIncomeTax, yearly)}`,
+        `FICA: ${this.toDisplayDollar(yearly.fica, yearly)}`,
+        `Capital gains tax: ${this.toDisplayDollar(yearly.capitalGainTax, yearly)}`,
+        `State tax: ${this.toDisplayDollar(yearly.stateTax, yearly)}`,
+        `Medicare Part B: ${this.toDisplayDollar(yearly.medicare, yearly)}`,
+        `Total outflow: ${this.toDisplayDollar(this.getTotalExpenses(yearly), yearly)}`,
+        `Outflow as a percentage of year-end net worth: ${this.getNetWorthPercentage(this.getTotalExpenses(yearly), yearly)}`,
+      ].join("\n");
+    },
     getInvestmentTooltip(yearly) {
       const enteringBalance =
         yearly.investmentPriorYearBalance === null
@@ -157,6 +203,14 @@ export default defineComponent({
         <label class="form-check-label" for="col-tax">Taxes</label>
       </div>
       <div class="form-check col">
+        <input class="form-check-input" id="col-inflow" type="checkbox" v-model="state.data.columns.inflow" />
+        <label class="form-check-label" for="col-inflow">Inflow</label>
+      </div>
+      <div class="form-check col">
+        <input class="form-check-input" id="col-outflow" type="checkbox" v-model="state.data.columns.outflow" />
+        <label class="form-check-label" for="col-outflow">Outflow</label>
+      </div>
+      <div class="form-check col">
         <input class="form-check-input" id="col-net" type="checkbox" v-model="state.data.columns.netWorth" />
         <label class="form-check-label" for="col-net">Year-End Net Worth</label>
       </div>
@@ -177,6 +231,8 @@ export default defineComponent({
         <th v-if="state.data.columns.medicare">Medicare B</th>
         <th v-if="state.data.columns.spending" title="inflation adjusted">Spending</th>
         <th title="FICA, Federal, State, Ordinary Income and Capital Gains" v-if="state.data.columns.tax">Taxes</th>
+        <th v-if="state.data.columns.inflow">Total Inflow</th>
+        <th v-if="state.data.columns.outflow">Total Outflow</th>
         <th v-if="state.data.columns.netWorth">Year-End Net Worth</th>
       </thead>
       <tbody>
@@ -195,6 +251,8 @@ export default defineComponent({
           <td v-if="state.data.columns.medicare"><span :class="{negative: yearly.medicare > 0}">-{{toDisplayDollar(yearly.medicare, yearly)}}</span></td>
           <td v-if="state.data.columns.spending" class="spending" :title="yearly.additionalExpense ? 'Includes one-time expenses of ' + toDisplayDollar(yearly.additionalExpense, yearly) : ''">-{{toDisplayDollar(yearly.spending, yearly)}}</td>
           <td v-if="state.data.columns.tax"><span :class="{negative: yearly.tax > 0}" :title="getTaxTooltip(yearly)">-{{toDisplayDollar(yearly.tax, yearly)}}</span></td>
+          <td v-if="state.data.columns.inflow"><span class="positive" :title="getIncomeTooltip(yearly)">{{toDisplayDollar(getTotalIncome(yearly), yearly)}}</span></td>
+          <td v-if="state.data.columns.outflow"><span class="negative" :title="getExpensesTooltip(yearly)">-{{toDisplayDollar(getTotalExpenses(yearly), yearly)}}</span></td>
           <td v-if="state.data.columns.netWorth"><span :class="{negative: yearly.yearEndNetWorth < 0, positive: yearly.yearEndNetWorth > 0}" :title="getNetWorthTooltip(yearly)">{{toDisplayDollar(yearly.yearEndNetWorth, yearly)}}</span></td>
         </tr>
       </tbody>

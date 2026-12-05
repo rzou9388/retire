@@ -183,9 +183,13 @@ test("RMD age remains fixed at 75 in saved and shared state", () => {
     assert.equal(loadInitialAppState().data.rmd.age, 75);
 
     state.data.columns.contribRoth = true;
+    state.data.columns.inflow = false;
+    state.data.columns.outflow = true;
     storedData = JSON.stringify(serializeLocalStorageData(state.data));
     const loadedState = loadInitialAppState();
     assert.equal(loadedState.data.columns.contribRoth, true);
+    assert.equal(loadedState.data.columns.inflow, false);
+    assert.equal(loadedState.data.columns.outflow, true);
     assert.deepEqual(loadedState.data.yearlyData, []);
     assert.equal(loadedState.data.rmd.lifetimeTable.length, 29);
   } finally {

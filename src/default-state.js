@@ -58,6 +58,8 @@ export function createDefaultAppState() {
         ss: true,
         medicare: true,
         tax: true,
+        inflow: true,
+        outflow: true,
         netWorth: true,
       },
       yearlyData: [],
