@@ -361,14 +361,14 @@ const app = createApp({
               <h6>Current year <b>{{ new Date().getFullYear() }}</b> (age <b>{{ data.person.age }}</b>)</h6>
               <pre>current net worth:            <b>{{ displayDollar(data.person.roth + data.person.pretaxBalance + data.person.investment, new Date().getFullYear()) }}</b>
 projected year-end net worth: <b v-if="data.yearlyData.length">{{ displayDollar(data.yearlyData[0].yearEndNetWorth, data.yearlyData[0].year) }}</b><b v-else>Unavailable</b>
-investment (posttax):         <b>{{ displayDollar(data.person.investment, new Date().getFullYear()) }}</b>
+taxable brokerage:            <b>{{ displayDollar(data.person.investment, new Date().getFullYear()) }}</b>
 Roth IRA/401k:                <b>{{ displayDollar(data.person.roth, new Date().getFullYear()) }}</b>
 IRA/401k:                     <b>{{ displayDollar(data.person.pretaxBalance, new Date().getFullYear()) }}</b></pre>
             </div>
             <div v-show="activeSummaryTab === 'retirement'" class="tab-pane fade show active" role="tabpanel">
               <h6>Retirement year <b>{{ data.person.retirement.year }}</b> (age <b>{{ data.person.retirement.age }}</b>)</h6>
               <pre>net worth:              <b>{{ displayDollar(data.person.retirement.roth + data.person.retirement.pretaxBalance + data.person.retirement.investment, data.person.retirement.year) }}</b>
-investment (posttax):   <b>{{ displayDollar(data.person.retirement.investment, data.person.retirement.year) }}</b>
+taxable brokerage:      <b>{{ displayDollar(data.person.retirement.investment, data.person.retirement.year) }}</b>
 Roth IRA/401k:          <b>{{ displayDollar(data.person.retirement.roth, data.person.retirement.year) }}</b>
 IRA/401k:               <b>{{ displayDollar(data.person.retirement.pretaxBalance, data.person.retirement.year) }}</b></pre>
               <div v-if="data.person.retirement.investment < 0" class="alert alert-danger mt-3">
@@ -379,7 +379,7 @@ IRA/401k:               <b>{{ displayDollar(data.person.retirement.pretaxBalance
             <div v-show="activeSummaryTab === 'withdraw'" class="tab-pane fade show active" role="tabpanel">
               <h6>Penalty free withdraw year <b>{{ data.noPenaltyWithdraw.year }}</b> (age <b>{{ data.noPenaltyWithdraw.age }}</b>)</h6>
               <pre>net worth:              <b>{{ displayDollar(data.noPenaltyWithdraw.roth + data.noPenaltyWithdraw.pretaxBalance + data.noPenaltyWithdraw.investment, data.noPenaltyWithdraw.year) }}</b>
-investment (posttax):   <b>{{ displayDollar(data.noPenaltyWithdraw.investment, data.noPenaltyWithdraw.year) }}</b>
+taxable brokerage:      <b>{{ displayDollar(data.noPenaltyWithdraw.investment, data.noPenaltyWithdraw.year) }}</b>
 Roth IRA/401k:          <b>{{ displayDollar(data.noPenaltyWithdraw.roth, data.noPenaltyWithdraw.year) }}</b>
 IRA/401k:               <b>{{ displayDollar(data.noPenaltyWithdraw.pretaxBalance, data.noPenaltyWithdraw.year) }}</b></pre>
               <p>After you reach age <b>{{ data.noPenaltyWithdraw.age }}</b>, you can withdraw from pretax accounts without penalty, though ordinary income tax will apply.</p>
@@ -387,7 +387,7 @@ IRA/401k:               <b>{{ displayDollar(data.noPenaltyWithdraw.pretaxBalance
             <div v-show="activeSummaryTab === 'rmd'" class="tab-pane fade show active" role="tabpanel">
               <h6>Required Minimum Distribution year <b>{{ data.rmd.year }}</b> (age <b>{{ data.rmd.age }}</b>)</h6>
               <pre>net worth:              <b>{{ displayDollar(data.rmd.roth + data.rmd.pretaxBalance + data.rmd.investment, data.rmd.year) }}</b>
-investment (posttax):   <b>{{ displayDollar(data.rmd.investment, data.rmd.year) }}</b>
+taxable brokerage:      <b>{{ displayDollar(data.rmd.investment, data.rmd.year) }}</b>
 Roth IRA/401k:          <b>{{ displayDollar(data.rmd.roth, data.rmd.year) }}</b>
 IRA/401k:               <b>{{ displayDollar(data.rmd.pretaxBalance, data.rmd.year) }}</b></pre>
               <p>Your pretax retirement accounts will have <b>{{ displayDollar(data.rmd.pretaxBalance, data.rmd.year) }}</b> and your required minimum distribution is <b>{{ displayDollar(data.rmd.rmd, data.rmd.year) }}</b>.</p>
@@ -395,7 +395,7 @@ IRA/401k:               <b>{{ displayDollar(data.rmd.pretaxBalance, data.rmd.yea
             <div v-show="activeSummaryTab === 'end'" class="tab-pane fade show active" role="tabpanel">
               <h6>End of life year <b>{{ data.person.deceased.year }}</b> (age <b>{{ data.person.deceased.age }}</b>)</h6>
               <pre>net worth:              <b>{{ displayDollar(data.person.deceased.roth + data.person.deceased.pretaxBalance + data.person.deceased.investment, data.person.deceased.year) }}</b>
-investment (posttax):   <b>{{ displayDollar(data.person.deceased.investment, data.person.deceased.year) }}</b>
+taxable brokerage:      <b>{{ displayDollar(data.person.deceased.investment, data.person.deceased.year) }}</b>
 Roth IRA/401k:          <b>{{ displayDollar(data.person.deceased.roth, data.person.deceased.year) }}</b>
 IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, data.person.deceased.year) }}</b></pre>
             </div>
@@ -593,8 +593,7 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
         const title = getRowTitle(age, this);
         const monthsLeft = calculatePercentOfMonthsLeftInYear(year);
         const isSelfWorking = age < selfRetirementAge;
-        const isSpouseWorking =
-          isJointFiler && spouseAge < spouseRetirementAge;
+        const isSpouseWorking = isJointFiler && spouseAge < spouseRetirementAge;
         const isHouseholdWorking = isSelfWorking || isSpouseWorking;
         let spendingAmount = 0;
         const pretaxStartingBalance = pretaxBalance;

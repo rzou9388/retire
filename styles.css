@@ -141,19 +141,19 @@ h3 {
 .section-card {
     margin-bottom: 16px;
     padding: 16px;
-    border: 1px solid #d8c4a8;
+    border: 1px solid #cbd9ed;
     border-radius: 14px;
-    background: linear-gradient(145deg, #fbf6ed 0%, #f1e7d8 100%);
+    background: linear-gradient(145deg, #eaf1fc 0%, #e3edfb 100%);
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
 }
 
 .section-card-heading {
     margin-bottom: 14px;
     padding: 8px 10px;
-    border-bottom: 1px solid #d8c4a8;
+    border-bottom: 1px solid #cbd9ed;
     border-radius: 7px;
-    background: linear-gradient(90deg, #ecddc8 0%, #f5ecde 100%);
-    color: #5b4732;
+    background: linear-gradient(90deg, #dce8fb 0%, #edf3fd 100%);
+    color: #334155;
     font-size: 1rem;
     font-weight: 700;
 }
@@ -319,9 +319,9 @@ td.tax {
 }
 
 .info-accordion {
-    border: 1px solid #d8c4a8;
+    border: 1px solid #cbd9ed;
     border-radius: 10px;
-    background: linear-gradient(145deg, #fbf6ed 0%, #f1e7d8 100%);
+    background: linear-gradient(145deg, #eaf1fc 0%, #e3edfb 100%);
     margin-bottom: 12px;
     overflow: hidden;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -335,8 +335,8 @@ td.tax {
     cursor: pointer;
     padding: 14px 16px;
     font-weight: 700;
-    color: #5b4732;
-    background: linear-gradient(90deg, #ecddc8 0%, #f5ecde 100%);
+    color: #334155;
+    background: linear-gradient(90deg, #dce8fb 0%, #edf3fd 100%);
     transition: background-color 0.15s ease;
 }
 
@@ -353,8 +353,8 @@ td.tax {
 }
 
 .info-accordion[open] > .info-accordion-summary {
-    background: linear-gradient(90deg, #e6d3b8 0%, #f0e2ce 100%);
-    border-bottom: 1px solid #d8c4a8;
+    background: linear-gradient(90deg, #cbdaf2 0%, #e4edfa 100%);
+    border-bottom: 1px solid #cbd9ed;
 }
 
 .info-accordion[open] > .info-accordion-summary::before {
@@ -362,7 +362,7 @@ td.tax {
 }
 
 .info-accordion-summary:hover {
-    background: linear-gradient(90deg, #e6d3b8 0%, #f0e2ce 100%);
+    background: linear-gradient(90deg, #cbdaf2 0%, #e4edfa 100%);
 }
 
 .info-accordion-body {
