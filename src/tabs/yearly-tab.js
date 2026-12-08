@@ -1,15 +1,13 @@
 import { defineComponent } from "vue";
+import { convertToTodaysDollars } from "../calculator.js";
 
 export default defineComponent({
   name: "YearlyTab",
   props: ["state", "actions"],
   methods: {
-    toDisplayDollar(amount, yearly, fractionDigits = 0) {
-      const currentYear = new Date().getFullYear();
-      const yearsFromToday = yearly.year - currentYear;
-      const inflationRate = Number(this.state.data.inflation) / 100;
+    toDisplayDollar(amount, yearly, year = yearly.year, fractionDigits = 0) {
       const adjustedAmount = this.state.showTodaysDollars
-        ? amount / (1 + inflationRate) ** yearsFromToday
+        ? convertToTodaysDollars(amount, year, this.state.data.inflation)
         : amount;
       return this.actions.toDollar(adjustedAmount, fractionDigits);
     },
@@ -69,15 +67,16 @@ export default defineComponent({
       ].join("\n");
     },
     getInvestmentTooltip(yearly) {
+      const previousYear = yearly.year - 1;
       const enteringBalance =
         yearly.investmentPriorYearBalance === null
           ? [
               `Initial balance entering year: ${this.toDisplayDollar(yearly.investmentStartingBalance, yearly)}`,
             ]
           : [
-              `Previous row balance: ${this.toDisplayDollar(yearly.investmentPriorYearBalance, yearly)}`,
-              `Previous cash savings: ${this.toDisplayDollar(yearly.investmentPriorYearCashFlow, yearly)}`,
-              `Previous investment withdrawal: -${this.toDisplayDollar(yearly.investmentPriorYearWithdrawal, yearly)}`,
+              `Previous row balance: ${this.toDisplayDollar(yearly.investmentPriorYearBalance, yearly, previousYear)}`,
+              `Previous cash savings: ${this.toDisplayDollar(yearly.investmentPriorYearCashFlow, yearly, previousYear)}`,
+              `Previous investment withdrawal: -${this.toDisplayDollar(yearly.investmentPriorYearWithdrawal, yearly, previousYear)}`,
               `Balance entering year: ${this.toDisplayDollar(yearly.investmentStartingBalance, yearly)}`,
             ];
       return [
@@ -89,16 +88,17 @@ export default defineComponent({
       ].join("\n");
     },
     getPretaxTooltip(yearly) {
+      const previousYear = yearly.year - 1;
       const enteringBalance =
         yearly.pretaxPriorYearBalance === null
           ? [
               `Initial balance entering year: ${this.toDisplayDollar(yearly.pretaxStartingBalance, yearly)}`,
             ]
           : [
-              `Previous row balance: ${this.toDisplayDollar(yearly.pretaxPriorYearBalance, yearly)}`,
-              `401(k) contribution and match added: ${this.toDisplayDollar(yearly.pretaxPriorYearContribution, yearly)}`,
-              `Distribution or conversion: -${this.toDisplayDollar(yearly.pretaxPriorYearDistribution, yearly)}`,
-              `Previous spending withdrawal: -${this.toDisplayDollar(yearly.pretaxPriorYearWithdrawal, yearly)}`,
+              `Previous row balance: ${this.toDisplayDollar(yearly.pretaxPriorYearBalance, yearly, previousYear)}`,
+              `401(k) contribution and match added: ${this.toDisplayDollar(yearly.pretaxPriorYearContribution, yearly, previousYear)}`,
+              `Distribution or conversion: -${this.toDisplayDollar(yearly.pretaxPriorYearDistribution, yearly, previousYear)}`,
+              `Previous spending withdrawal: -${this.toDisplayDollar(yearly.pretaxPriorYearWithdrawal, yearly, previousYear)}`,
               `Balance entering year: ${this.toDisplayDollar(yearly.pretaxStartingBalance, yearly)}`,
             ];
       return [
@@ -108,16 +108,17 @@ export default defineComponent({
       ].join("\n");
     },
     getRothTooltip(yearly) {
+      const previousYear = yearly.year - 1;
       const enteringBalance =
         yearly.rothPriorYearBalance === null
           ? [
               `Initial balance entering year: ${this.toDisplayDollar(yearly.rothStartingBalance, yearly)}`,
             ]
           : [
-              `Previous row balance: ${this.toDisplayDollar(yearly.rothPriorYearBalance, yearly)}`,
-              `Pretax distribution added: ${this.toDisplayDollar(yearly.rothPriorYearDistribution, yearly)}`,
-              `Roth 401(k) contribution and match: ${this.toDisplayDollar(yearly.rothPriorYearContribution, yearly)}`,
-              `Roth withdrawal: -${this.toDisplayDollar(yearly.rothPriorYearWithdrawal, yearly)}`,
+              `Previous row balance: ${this.toDisplayDollar(yearly.rothPriorYearBalance, yearly, previousYear)}`,
+              `Pretax distribution added: ${this.toDisplayDollar(yearly.rothPriorYearDistribution, yearly, previousYear)}`,
+              `Roth 401(k) contribution and match: ${this.toDisplayDollar(yearly.rothPriorYearContribution, yearly, previousYear)}`,
+              `Roth withdrawal: -${this.toDisplayDollar(yearly.rothPriorYearWithdrawal, yearly, previousYear)}`,
               `Balance entering year: ${this.toDisplayDollar(yearly.rothStartingBalance, yearly)}`,
             ];
       return [
