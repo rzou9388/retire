@@ -287,7 +287,6 @@ export function calculateCapitalGainTax({
   if (investmentWithdrawal <= 0) return 0;
 
   const taxableGain = investmentWithdrawal / 2;
-  const adjustedGrossIncome = taxableIncome + taxableGain;
   const standardDeduction =
     getTaxBracketsForYear(state, year).standardDeduction;
   const taxable = Math.max(taxableIncome - standardDeduction, 0) + taxableGain;
@@ -296,7 +295,23 @@ export function calculateCapitalGainTax({
     taxableGain,
     Math.max(taxable - noTaxCeiling, 0),
   );
-  const gainsSubjectToMedicareSurtax = Math.min(
+
+  return (
+    gainsAboveNoTaxCeiling * TAX.CAPITAL_GAIN_RATE +
+    taxableGain * (state.data.tax.state.afterRetirement / 100)
+  );
+}
+
+export function calculateNIIT({
+  taxableIncome,
+  investmentWithdrawal,
+  state,
+}) {
+  if (investmentWithdrawal <= 0) return 0;
+
+  const taxableGain = investmentWithdrawal / 2;
+  const adjustedGrossIncome = taxableIncome + taxableGain;
+  const gainsSubjectToNIIT = Math.min(
     taxableGain,
     Math.max(
       adjustedGrossIncome - getFilingStatus(state).medicareSurtaxThreshold,
@@ -304,11 +319,7 @@ export function calculateCapitalGainTax({
     ),
   );
 
-  return (
-    gainsAboveNoTaxCeiling * TAX.CAPITAL_GAIN_RATE +
-    gainsSubjectToMedicareSurtax * TAX.MEDICARE_SURTAX_RATE +
-    taxableGain * (state.data.tax.state.afterRetirement / 100)
-  );
+  return gainsSubjectToNIIT * TAX.MEDICARE_SURTAX_RATE;
 }
 
 export function getCapitalGain0TaxCeiling(year, state) {

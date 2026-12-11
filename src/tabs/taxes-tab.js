@@ -40,7 +40,7 @@ export default defineComponent({
               <li>fixed federal <b>15%</b> is used by the calculator</li>
             </ul>
           <li>FICA includes Social Security (6.2%) and Medicare (1.45%), plus an additional 0.9% Medicare tax above the filing-status threshold; no FICA is applied to capital gains or Roth conversions.</li>
-          <li>Medicare Surtax of 3.8% on capital gains and Medicare premium income thresholds vary by filing status.</li>
+          <li>Net investment income tax (NIIT) is 3.8% of the lesser of net investment income or MAGI above the threshold: $200,000 for single filers and $250,000 for joint filers.</li>
           <li>State Tax inputs allows different taxes for before and after retirement.</li>
           <li>Long-term capital gains can't push you into a higher tax bracket</li>
         </ul>

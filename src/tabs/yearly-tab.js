@@ -16,6 +16,7 @@ export default defineComponent({
         `Federal income tax: ${this.toDisplayDollar(yearly.ordinaryIncomeTax, yearly)}`,
         `FICA: ${this.toDisplayDollar(yearly.fica, yearly)}`,
         `Capital gains tax: ${this.toDisplayDollar(yearly.capitalGainTax, yearly)}`,
+        `NIIT: ${this.toDisplayDollar(yearly.niit, yearly)}`,
         `State tax: ${this.toDisplayDollar(yearly.stateTax, yearly)}`,
         `Total: ${this.toDisplayDollar(yearly.tax, yearly)}`,
       ].join("\n");
@@ -60,6 +61,7 @@ export default defineComponent({
         `Federal income tax: ${this.toDisplayDollar(yearly.ordinaryIncomeTax, yearly)}`,
         `FICA: ${this.toDisplayDollar(yearly.fica, yearly)}`,
         `Capital gains tax: ${this.toDisplayDollar(yearly.capitalGainTax, yearly)}`,
+        `NIIT: ${this.toDisplayDollar(yearly.niit, yearly)}`,
         `State tax: ${this.toDisplayDollar(yearly.stateTax, yearly)}`,
         `Medicare Part B: ${this.toDisplayDollar(yearly.medicare, yearly)}`,
         `Total outflow: ${this.toDisplayDollar(this.getTotalExpenses(yearly), yearly)}`,

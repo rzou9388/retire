@@ -21,6 +21,7 @@ import {
   calculateSSToTax,
   getRowTitle,
   calculateCapitalGainTax,
+  calculateNIIT,
   calculateFica,
   convertToTodaysDollars,
   inflateFromTodaysDollars,
@@ -860,6 +861,11 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
             investmentWithdrawal: investmentWithdrawalWithAdditionalExpense,
             state: this,
           });
+          const niit = calculateNIIT({
+            taxableIncome: withdrawalTaxableIncome + taxableSS,
+            investmentWithdrawal: investmentWithdrawalWithAdditionalExpense,
+            state: this,
+          });
           const stateTax =
             withdrawalTaxableIncome *
             (age < this.data.person.retirement.age
@@ -888,10 +894,11 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
             taxableSS,
             ordinaryIncomeTax,
             capitalGainTax,
+            niit,
             stateTax,
             medicareBPremium,
             magi,
-            tax: ordinaryIncomeTax + fica + capitalGainTax + stateTax,
+            tax: ordinaryIncomeTax + fica + capitalGainTax + niit + stateTax,
           };
         };
 
@@ -934,6 +941,7 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           taxableSS,
           ordinaryIncomeTax,
           capitalGainTax,
+          niit,
           stateTax,
           medicareBPremium,
           magi,
@@ -987,6 +995,7 @@ IRA/401k:               <b>{{ displayDollar(data.person.deceased.pretaxBalance, 
           fica,
           ordinaryIncomeTax,
           capitalGainTax,
+          niit,
           stateTax,
           title,
           ss,
